@@ -18,7 +18,7 @@ void DMA1_Stream6_IRQHandler(void)
 
 #if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_RX))
 RingBuffer_t rx_buffer;
-uint8_t raw_rx_storage[16];
+uint8_t raw_rx_storage[UART_RX_RING_BUFFER_SIZE];
 #endif
 
 #if (TARGET_UART_MODE == UART_MODE_TX_ISR)
@@ -200,7 +200,7 @@ void usart2_init(void)
 #if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_RX))
 
     // initialize the ring buffer
-    (void)ring_buffer_init(&rx_buffer, raw_rx_storage, 16);
+    (void)ring_buffer_init(&rx_buffer, raw_rx_storage, UART_RX_RING_BUFFER_SIZE);
 #endif
 #if (TARGET_UART_MODE == UART_MODE_TX_ISR)
     (void)ring_buffer_init(&tx_buffer, raw_tx_storage, UART_TX_BUFFER_SIZE);

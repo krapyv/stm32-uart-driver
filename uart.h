@@ -73,7 +73,12 @@ void usart2_write_string(char *string, int len);
 void usart2_wait_tx_complete(void);
 
 #if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_POLL_RX_IRQ))
+typedef void (*usart2_irq_callback_t)(bool stored, uint8_t byte);
+void USART2_Register_Callback(usart2_irq_callback_t cb);
+uint32_t usart2_rx_used_space();
 bool usart2_rx_pop(uint8_t *byte);
+uint32_t usart2_get_ore_count(void);
+uint32_t usart2_get_fe_count(void);
 #endif
 
 #if (TARGET_UART_MODE == UART_MODE_TX_ISR)

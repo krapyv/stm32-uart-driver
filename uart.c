@@ -6,6 +6,16 @@ volatile uint32_t tx_hit_counter = 0;
 uint8_t raw_tx_buffer[64];
 
 static volatile uint32_t ore_count = 0;
+static volatile uint32_t fe_count = 0;
+
+#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_POLL_RX_IRQ))
+static usart2_irq_callback_t custom_irq_cb = NULL;
+
+void USART2_Register_Callback(usart2_irq_callback_t cb)
+{
+    custom_irq_cb = cb;
+}
+#endif
 
 // TODO: the SR TC for low-power mode or half-duplex TX.
 void DMA1_Stream6_IRQHandler(void)
@@ -52,7 +62,13 @@ void USART2_IRQHandler(void)
         // check for FE (Frame Error) to prevent saving a corrupt (de-synchronized) data
         if (!(sr_snapshot & (1UL << 1U)))
         {
-            ring_buffer_push(&rx_buffer, temp);
+            bool stored = ring_buffer_push(&rx_buffer, temp);
+
+            // call the custom ISR callback
+            if (custom_irq_cb != NULL)
+            {
+                custom_irq_cb(stored, temp);
+            }
         }
     }
 
@@ -68,6 +84,10 @@ void USART2_IRQHandler(void)
         if (sr_snapshot & (1UL << 3U))
         {
             ore_count++;
+        }
+        if (sr_snapshot & (1UL << 1U))
+        {
+            fe_count++;
         }
         // we are reading USART2_DR only when the first block of code has not been executed
         // but even without that if block and with unconditional reading of DR register, it would be completely fine (because DR has been clearned or has stale data)
@@ -105,9 +125,24 @@ void USART2_IRQHandler(void)
 #endif
 
 #if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_POLL_RX_IRQ))
+uint32_t usart2_rx_used_space(void)
+{
+    return ring_buffer_used_space(&rx_buffer);
+}
+
 bool usart2_rx_pop(uint8_t *byte)
 {
     return ring_buffer_pop(&rx_buffer, byte);
+}
+
+uint32_t usart2_get_ore_count(void)
+{
+    return ore_count;
+}
+
+uint32_t usart2_get_fe_count(void)
+{
+    return fe_count;
 }
 #endif
 

@@ -16,7 +16,7 @@ void DMA1_Stream6_IRQHandler(void)
     }
 }
 
-#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_RX))
+#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_POLL_RX_IRQ))
 RingBuffer_t rx_buffer;
 uint8_t raw_rx_storage[UART_RX_RING_BUFFER_SIZE];
 #endif
@@ -33,12 +33,12 @@ uint32_t usart2_get_drop_counter()
 
 #endif
 
-#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_RX) || (TARGET_UART_MODE == UART_MODE_TX_ISR))
+#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_POLL_RX_IRQ) || (TARGET_UART_MODE == UART_MODE_TX_ISR))
 void USART2_IRQHandler(void)
 {
     uint32_t sr_snapshot = USART2->SR;
 
-#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_RX))
+#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_POLL_RX_IRQ))
 
     // first of all, check whether the interrupt has been caused by the receiver
     // for this, check bit 5 RXNE of USART2_SR (if 1 - Received data is ready to be read, 0 - data is not received)
@@ -98,7 +98,7 @@ void USART2_IRQHandler(void)
 }
 #endif
 
-#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_RX))
+#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_POLL_RX_IRQ))
 bool usart2_rx_pop(uint8_t *byte)
 {
     return ring_buffer_pop(&rx_buffer, byte);
@@ -197,7 +197,7 @@ void usart2_dma_tx_init(void)
 
 void usart2_init(void)
 {
-#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_RX))
+#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_POLL_RX_IRQ))
 
     // initialize the ring buffer
     (void)ring_buffer_init(&rx_buffer, raw_rx_storage, UART_RX_RING_BUFFER_SIZE);
@@ -237,7 +237,7 @@ void usart2_init(void)
 
     // no idle-frame wait loop since the delay is a hardware-guaranteed behavior, not something the software needs to wait for
 
-#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_RX) || (TARGET_UART_MODE == UART_MODE_TX_ISR))
+#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_POLL_RX_IRQ) || (TARGET_UART_MODE == UART_MODE_TX_ISR))
     NVIC->ISER[1] = (1UL << 6U); // bit 6 is responsible for the interrupt position 38
 #endif
 }

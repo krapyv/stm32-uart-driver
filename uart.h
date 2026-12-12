@@ -18,7 +18,7 @@
 
 /* FALLBACK SAFE DEFAULTS */
 #ifndef TARGET_UART_MODE
-#define TARGET_UART_MODE UART_MODE_TX_RX
+#define TARGET_UART_MODE UART_MODE_TX_RX_POLLING
 #endif
 
 #ifndef UART_TX_BUFFER_SIZE
@@ -72,7 +72,7 @@ void usart2_write_char(char c);
 void usart2_write_string(char *string, int len);
 void usart2_wait_tx_complete(void);
 
-#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_RX))
+#if ((TARGET_UART_MODE == UART_MODE_RX_ONLY) || (TARGET_UART_MODE == UART_MODE_TX_RX_POLLING))
 bool usart2_rx_pop(uint8_t *byte);
 #endif
 

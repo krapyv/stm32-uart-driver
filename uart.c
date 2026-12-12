@@ -5,6 +5,8 @@
 volatile uint32_t tx_hit_counter = 0;
 uint8_t raw_tx_buffer[64];
 
+static volatile uint32_t ore_count = 0;
+
 // TODO: the SR TC for low-power mode or half-duplex TX.
 void DMA1_Stream6_IRQHandler(void)
 {
@@ -63,6 +65,10 @@ void USART2_IRQHandler(void)
     // in either case we are going to read SR (already done at the top) and DR
     if (sr_snapshot & ((1UL << 3U) | (1UL << 1U)))
     {
+        if (sr_snaphot & (1UL << 3U))
+        {
+            ore_count++;
+        }
         // we are reading USART2_DR only when the first block of code has not been executed
         // but even without that if block and with unconditional reading of DR register, it would be completely fine (because DR has been clearned or has stale data)
         if (!(sr_snapshot & (1UL << 5U)))

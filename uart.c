@@ -65,7 +65,7 @@ void USART2_IRQHandler(void)
     // in either case we are going to read SR (already done at the top) and DR
     if (sr_snapshot & ((1UL << 3U) | (1UL << 1U)))
     {
-        if (sr_snaphot & (1UL << 3U))
+        if (sr_snapshot & (1UL << 3U))
         {
             ore_count++;
         }
